@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Junín Conecta · Plaquetas — Reparación de placas de lavarropas para técnicos</title>
+<meta name="description" content="Reparación de placas electrónicas de lavarropas para técnicos de electrodomésticos. Junín y zona. Diagnóstico descontable, garantía 30 días.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0F1318;
+    --bg-panel:#171D24;
+    --bg-panel-2:#1C242C;
+    --board-green:#173626;
+    --trace-green:#4CAF7D;
+    --trace-green-dim:#2E7D57;
+    --copper:#C88B4A;
+    --copper-bright:#E3A868;
+    --text:#EDEAE3;
+    --text-dim:#8A93A0;
+    --text-faint:#5C6570;
+    --border:#2A323C;
+    --danger:#C4674A;
+    --radius:3px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  .display{font-family:'Space Grotesk', sans-serif;}
+
+  /* subtle trace texture background */
+  .traces-bg{
+    position:absolute; inset:0;
+    pointer-events:none;
+    opacity:0.5;
+  }
+
+  a{color:inherit;}
+  img{max-width:100%; display:block;}
+  .wrap{max-width:1040px; margin:0 auto; padding:0 24px;}
+  section{position:relative;}
+
+  /* ---------- eyebrow / labels ---------- */
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--trace-green);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:18px; height:1px;
+    background:var(--trace-green);
+  }
+
+  /* ---------- header ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(15,19,24,0.88);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--border);
+  }
+  .header-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 24px;
+    max-width:1040px; margin:0 auto;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:16px;
+    letter-spacing:-0.01em;
+  }
+  .brand-mark{
+    width:9px; height:9px;
+    background:var(--trace-green);
+    border-radius:1px;
+    box-shadow:0 0 8px var(--trace-green);
+    flex-shrink:0;
+  }
+  .brand-sub{color:var(--text-dim); font-weight:400;}
+  .header-cta{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--text-dim);
+    border:1px solid var(--border);
+    padding:8px 14px;
+    border-radius:var(--radius);
+    transition:border-color .2s, color .2s;
+    white-space:nowrap;
+  }
+  .header-cta:hover{border-color:var(--trace-green); color:var(--trace-green);}
+
+  /* ---------- hero ---------- */
+  .hero{
+    padding:88px 0 72px;
+    position:relative;
+    border-bottom:1px solid var(--border);
+    overflow:hidden;
+  }
+  .hero-inner{position:relative; z-index:2;}
+  .hero h1{
+    font-size:clamp(34px, 5.4vw, 58px);
+    font-weight:700;
+    line-height:1.06;
+    letter-spacing:-0.02em;
+    max-width:820px;
+  }
+  .hero h1 .accent{color:var(--trace-green);}
+  .hero p.lede{
+    margin-top:22px;
+    font-size:18px;
+    color:var(--text-dim);
+    max-width:560px;
+    line-height:1.6;
+  }
+  .hero-actions{
+    margin-top:36px;
+    display:flex;
+    align-items:center;
+    gap:20px;
+    flex-wrap:wrap;
+  }
+  .btn-primary{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    background:var(--copper);
+    color:#161311;
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    font-size:14px;
+    letter-spacing:0.02em;
+    padding:15px 24px;
+    border-radius:var(--radius);
+    text-decoration:none;
+    transition:background .2s, transform .2s;
+  }
+  .btn-primary:hover{background:var(--copper-bright); transform:translateY(-1px);}
+  .btn-primary svg{width:18px; height:18px;}
+  .hero-note{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--text-faint);
+  }
+  .hero-note b{color:var(--text-dim); font-weight:500;}
+
+  /* schematic trace decoration in hero */
+  .hero-traces{
+    position:absolute;
+    top:0; right:-60px; bottom:0;
+    width:52%;
+    z-index:1;
+    opacity:0.9;
+  }
+  @media (max-width:820px){ .hero-traces{display:none;} }
+
+  /* ---------- section shared ---------- */
+  .section{padding:76px 0;}
+  .section-border{border-bottom:1px solid var(--border);}
+  .section h2{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:clamp(26px, 3.4vw, 34px);
+    font-weight:700;
+    letter-spacing:-0.015em;
+    max-width:640px;
+  }
+  .section .section-lede{
+    color:var(--text-dim);
+    margin-top:14px;
+    max-width:560px;
+    font-size:16px;
+  }
+
+  /* ---------- qué reparo ---------- */
+  .repair-grid{
+    margin-top:44px;
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:1px;
+    background:var(--border);
+    border:1px solid var(--border);
+  }
+  @media (max-width:720px){ .repair-grid{grid-template-columns:repeat(2, 1fr);} }
+  @media (max-width:460px){ .repair-grid{grid-template-columns:1fr;} }
+  .repair-item{
+    background:var(--bg-panel);
+    padding:26px 22px;
+  }
+  .repair-item svg{width:26px; height:26px; color:var(--trace-green); margin-bottom:14px;}
+  .repair-item h3{
+    font-family:'Inter', sans-serif;
+    font-size:15px;
+    font-weight:600;
+    margin-bottom:6px;
+  }
+  .repair-item p{font-size:13.5px; color:var(--text-dim);}
+
+  .repair-caveat{
+    margin-top:1px;
+    background:var(--bg-panel-2);
+    border:1px solid var(--border);
+    border-top:none;
+    padding:18px 22px;
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    font-size:14px;
+    color:var(--text-dim);
+  }
+  .repair-caveat svg{width:16px; height:16px; flex-shrink:0; margin-top:3px; color:var(--danger);}
+  .repair-caveat b{color:var(--text);}
+
+  /* ---------- checklist ---------- */
+  .checklist{
+    margin-top:44px;
+    background:var(--bg-panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .checklist-head{
+    padding:16px 22px;
+    border-bottom:1px solid var(--border);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--text-faint);
+    display:flex;
+    justify-content:space-between;
+  }
+  .check-item{
+    display:flex;
+    gap:16px;
+    align-items:flex-start;
+    padding:22px;
+    border-bottom:1px solid var(--border);
+  }
+  .check-item:last-child{border-bottom:none;}
+  .check-box{
+    width:20px; height:20px;
+    border:1.5px solid var(--trace-green);
+    border-radius:3px;
+    flex-shrink:0;
+    margin-top:2px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .check-box svg{width:12px; height:12px; color:var(--trace-green);}
+  .check-item p{font-size:15px; color:var(--text);}
+  .check-item p span{color:var(--text-dim);}
+
+  /* ---------- pricing ---------- */
+  .price-grid{
+    margin-top:44px;
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:16px;
+  }
+  @media (max-width:760px){ .price-grid{grid-template-columns:1fr;} }
+  .price-card{
+    background:var(--bg-panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:26px 24px 24px;
+    position:relative;
+  }
+  .price-card.featured{border-color:var(--trace-green-dim);}
+  .price-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--text-faint);
+  }
+  .price-name{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:18px;
+    font-weight:600;
+    margin-top:6px;
+  }
+  .price-readout{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:26px;
+    font-weight:600;
+    color:var(--trace-green);
+    margin-top:18px;
+    letter-spacing:-0.01em;
+  }
+  .price-readout span{font-size:14px; color:var(--text-faint); font-weight:400;}
+  .price-desc{
+    margin-top:12px;
+    font-size:13.5px;
+    color:var(--text-dim);
+    border-top:1px solid var(--border);
+    padding-top:14px;
+  }
+  .price-footnote{
+    margin-top:22px;
+    font-size:13.5px;
+    color:var(--text-faint);
+    display:flex;
+    gap:10px;
+  }
+  .price-footnote b{color:var(--text-dim); font-weight:500;}
+
+  /* ---------- steps ---------- */
+  .steps{
+    margin-top:48px;
+    counter-reset:step;
+  }
+  .step{
+    display:grid;
+    grid-template-columns:64px 1fr;
+    gap:20px;
+    padding:26px 0;
+    border-top:1px solid var(--border);
+    align-items:start;
+  }
+  .steps .step:last-child{border-bottom:1px solid var(--border);}
+  .step-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--trace-green);
+    padding-top:2px;
+  }
+  .step h3{font-size:17px; font-weight:600; font-family:'Inter',sans-serif;}
+  .step p{margin-top:6px; font-size:14.5px; color:var(--text-dim); max-width:480px;}
+  .step-badge{
+    display:inline-block;
+    margin-top:14px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--copper-bright);
+    border:1px solid var(--copper);
+    padding:4px 10px;
+    border-radius:20px;
+  }
+
+  /* ---------- coverage ---------- */
+  .coverage-grid{
+    margin-top:44px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+  }
+  @media (max-width:640px){ .coverage-grid{grid-template-columns:1fr;} }
+  .coverage-card{
+    background:var(--bg-panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:26px 24px;
+  }
+  .coverage-card svg{width:22px; height:22px; color:var(--trace-green); margin-bottom:16px;}
+  .coverage-card h3{font-size:16px; font-weight:600; margin-bottom:8px;}
+  .coverage-card p{font-size:14px; color:var(--text-dim);}
+
+  /* ---------- final CTA ---------- */
+  .final-cta{
+    padding:88px 0;
+    text-align:center;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(76,175,125,0.08), transparent 60%),
+      var(--bg-panel);
+    border-bottom:1px solid var(--border);
+  }
+  .final-cta h2{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:clamp(26px, 4vw, 38px);
+    font-weight:700;
+    letter-spacing:-0.02em;
+    max-width:600px;
+    margin:0 auto;
+  }
+  .final-cta p{color:var(--text-dim); margin-top:14px; font-size:16px;}
+  .final-cta .btn-primary{margin-top:30px;}
+
+  /* ---------- footer ---------- */
+  footer{padding:36px 0 44px;}
+  .footer-inner{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:16px;
+  }
+  .footer-inner .brand{font-size:14px;}
+  footer .foot-links{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color:var(--text-faint);
+    display:flex;
+    gap:20px;
+  }
+  footer .foot-links a:hover{color:var(--trace-green);}
+
+  /* whatsapp floating button (mobile-friendly) */
+  .wa-float{
+    position:fixed;
+    bottom:20px; right:20px;
+    z-index:60;
+    background:var(--copper);
+    color:#161311;
+    width:56px; height:56px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 6px 20px rgba(0,0,0,0.4);
+    transition:transform .2s, background .2s;
+  }
+  .wa-float:hover{transform:scale(1.06); background:var(--copper-bright);}
+  .wa-float svg{width:26px; height:26px;}
+
+  .reveal{opacity:0; transform:translateY(14px); transition:opacity .6s ease, transform .6s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  @media (prefers-reduced-motion: reduce){
+    .reveal{opacity:1; transform:none; transition:none;}
+    html{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand"><span class="brand-mark"></span>Junín Conecta <span class="brand-sub">· Plaquetas</span></div>
+    <a class="header-cta" href="#contacto">Escribir por WhatsApp →</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-traces">
+    <svg viewBox="0 0 500 600" width="100%" height="100%" fill="none">
+      <path d="M500 40 H340 L300 80 V180 L260 220 H140 L100 260 V420 L60 460 V600" stroke="#2E7D57" stroke-width="1.5" opacity="0.55"/>
+      <path d="M500 140 H400 L370 170 V300 L330 340 H220" stroke="#2E7D57" stroke-width="1.5" opacity="0.4"/>
+      <path d="M500 320 H420 L390 350 V500 L350 540 H180 L150 570" stroke="#2E7D57" stroke-width="1.5" opacity="0.4"/>
+      <circle cx="340" cy="40" r="4" fill="#4CAF7D"/>
+      <circle cx="300" cy="80" r="4" fill="#4CAF7D"/>
+      <circle cx="260" cy="220" r="4" fill="#4CAF7D"/>
+      <circle cx="100" cy="260" r="4" fill="#4CAF7D"/>
+      <circle cx="60" cy="460" r="4" fill="#4CAF7D"/>
+      <circle cx="370" cy="170" r="3.5" fill="#2E7D57"/>
+      <circle cx="330" cy="340" r="3.5" fill="#2E7D57"/>
+      <circle cx="390" cy="350" r="3.5" fill="#C88B4A"/>
+      <circle cx="350" cy="540" r="3.5" fill="#C88B4A"/>
+      <rect x="120" y="260" width="30" height="18" rx="2" stroke="#4CAF7D" stroke-width="1.2" opacity="0.6"/>
+      <rect x="330" y="330" width="24" height="24" rx="2" stroke="#2E7D57" stroke-width="1.2" opacity="0.6"/>
+    </svg>
+  </div>
+  <div class="wrap hero-inner">
+    <div class="eyebrow">Para técnicos de electrodomésticos · Junín y zona</div>
+    <h1>La electrónica de la <span class="accent">placa</span>, dejámela a mí.</h1>
+    <p class="lede">Reparo placas de lavarropas para técnicos. Vos seguís con lo mecánico — motor, bombas, rodamientos — y me mandás la placa cuando el problema es del circuito.</p>
+    <div class="hero-actions">
+      <a class="btn-primary" href="#contacto" id="hero-wa">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.44.79 3.06 1.2 4.71 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.87 9.87 0 0012.04 2zm5.83 14.13c-.24.68-1.4 1.32-1.94 1.4-.5.08-1.12.11-1.81-.11-.42-.13-.95-.31-1.64-.6-2.88-1.24-4.76-4.14-4.9-4.33-.14-.19-1.17-1.56-1.17-2.98s.74-2.12 1-2.41c.26-.29.57-.36.76-.36h.55c.18 0 .42-.02.64.49.24.56.8 1.94.87 2.08.07.14.12.31.02.5-.09.19-.14.31-.28.48-.14.17-.29.37-.42.5-.14.14-.29.29-.12.57.17.28.75 1.24 1.62 2.01 1.11.99 2.05 1.3 2.33 1.44.28.14.44.12.6-.07.17-.19.71-.83.9-1.11.19-.28.38-.24.64-.14.26.09 1.65.78 1.93.92.28.14.47.21.53.33.07.12.07.68-.17 1.36z"/></svg>
+        Escribime por WhatsApp
+      </a>
+      <div class="hero-note">Diagnóstico <b>$8.000–$15.000</b> · se descuenta si reparás</div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-border reveal" id="que-reparo">
+  <div class="wrap">
+    <div class="eyebrow">Qué reparo</div>
+    <h2>Componentes, no electrodomésticos completos.</h2>
+    <p class="section-lede">Trabajo sobre la placa que ya sacaste vos. Si el diagnóstico eléctrico y mecánico ya está descartado de tu lado, esto es lo que resuelvo del lado electrónico.</p>
+
+    <div class="repair-grid">
+      <div class="repair-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="8" width="16" height="10" rx="1"/><path d="M8 8V5M16 8V5M8 22v-4M16 22v-4"/></svg>
+        <h3>Fuentes de alimentación</h3>
+        <p>Capacitores secos, diodos, reguladores de tensión.</p>
+      </div>
+      <div class="repair-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="9" width="18" height="7" rx="1"/><path d="M7 9V6M13 9V6M7 16v3M13 16v3"/></svg>
+        <h3>Triacs y relés</h3>
+        <p>Salidas de motor, válvulas y bomba de agua.</p>
+      </div>
+      <div class="repair-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="6" width="14" height="12" rx="2"/><path d="M9 10h.01M15 14h.01" stroke-width="2.4"/></svg>
+        <h3>Optoacopladores</h3>
+        <p>Aislación de señal entre etapas de control.</p>
+      </div>
+      <div class="repair-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>
+        <h3>Fusibles y varistores</h3>
+        <p>Protecciones quemadas por sobretensión.</p>
+      </div>
+      <div class="repair-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h6l3 3v9M4 6v12h6M13 9h7v4h-4l-3 3"/></svg>
+        <h3>Pistas quemadas</h3>
+        <p>Reconstrucción de pistas cortadas o levantadas.</p>
+      </div>
+      <div class="repair-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>
+        <h3>Conectores y soldaduras</h3>
+        <p>Soldaduras frías, agrietadas o mal contacto.</p>
+      </div>
+    </div>
+    <div class="repair-caveat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L14.71 3.86a2 2 0 00-3.42 0z"/></svg>
+      <p><b>El microprocesador no tiene arreglo.</b> Si el daño está en el chip, no hay reconstrucción posible — te lo confirmo en el diagnóstico antes de avanzar con nada más.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section-border reveal" id="checklist">
+  <div class="wrap">
+    <div class="eyebrow">Antes de enviarla</div>
+    <h2>Tres preguntas para no perder tiempo ninguno de los dos.</h2>
+    <p class="section-lede">Si podés responder que sí a esto, la placa probablemente es para mí.</p>
+
+    <div class="checklist">
+      <div class="checklist-head"><span>CHECK-IN</span><span>3 ítems</span></div>
+      <div class="check-item">
+        <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div>
+        <p>Ya revisaste <span>motor, bomba, electroválvulas, presostato y correa</span> — y están bien.</p>
+      </div>
+      <div class="check-item">
+        <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div>
+        <p>El lavarropas <span>sigue marcando error o no responde</span> con los periféricos ya descartados.</p>
+      </div>
+      <div class="check-item">
+        <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div>
+        <p>O la placa <span>presenta a simple vista componentes dañados</span> — quemados, hinchados, pistas cortadas.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-border reveal" id="precios">
+  <div class="wrap">
+    <div class="eyebrow">Precios</div>
+    <h2>Sin sorpresas cuando la placa ya está en mis manos.</h2>
+    <p class="section-lede">El diagnóstico se descuenta del total si seguís adelante con la reparación.</p>
+
+    <div class="price-grid">
+      <div class="price-card">
+        <div class="price-tag">Paso 1</div>
+        <div class="price-name">Diagnóstico</div>
+        <div class="price-readout">$8–15k<span> ARS</span></div>
+        <div class="price-desc">Se descuenta del total si reparás. Si no tiene arreglo, es lo único que se cobra.</div>
+      </div>
+      <div class="price-card featured">
+        <div class="price-tag">Reparación</div>
+        <div class="price-name">Simple</div>
+        <div class="price-readout">$20–35k<span> ARS</span></div>
+        <div class="price-desc">Componente puntual: capacitor, fusible, relé, varistor.</div>
+      </div>
+      <div class="price-card">
+        <div class="price-tag">Reparación</div>
+        <div class="price-name">Compleja</div>
+        <div class="price-readout">$40–70k<span> ARS</span></div>
+        <div class="price-desc">Múltiples componentes o pistas quemadas a reconstruir.</div>
+      </div>
+    </div>
+    <div class="price-footnote"><b>Garantía:</b> 30 días sobre la falla reparada.</div>
+  </div>
+</section>
+
+<section class="section section-border reveal" id="como-funciona">
+  <div class="wrap">
+    <div class="eyebrow">Cómo funciona</div>
+    <h2>Cuatro pasos, de punta a punta.</h2>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num mono">01</div>
+        <div>
+          <h3>Me contás el síntoma</h3>
+          <p>Por WhatsApp: qué error da, qué ya descartaste, y marca/modelo si la tenés.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num mono">02</div>
+        <div>
+          <h3>Me la hacés llegar</h3>
+          <p>Retiro en Junín, o la mandás por transporte / comisionista desde otra localidad.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num mono">03</div>
+        <div>
+          <h3>Diagnostico y te aviso</h3>
+          <p>Qué tiene, cuánto sale la reparación, y si tiene arreglo o no.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num mono">04</div>
+        <div>
+          <h3>Reparo y te la devuelvo</h3>
+          <p>Retiro en Junín o de vuelta por transporte.</p>
+          <span class="step-badge">Garantía 30 días</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section reveal" id="cobertura">
+  <div class="wrap">
+    <div class="eyebrow">Cobertura</div>
+    <h2>Junín y toda la zona.</h2>
+
+    <div class="coverage-grid">
+      <div class="coverage-card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-7-6.5-7-11a7 7 0 0114 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        <h3>Junín</h3>
+        <p>Retiro y entrega en mano, sin intermediarios.</p>
+      </div>
+      <div class="coverage-card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="8" width="13" height="9" rx="1"/><path d="M15 11h4l3 3v3h-7z"/><circle cx="6.5" cy="19" r="1.6"/><circle cx="17.5" cy="19" r="1.6"/></svg>
+        <h3>Pueblos y ciudades cercanas</h3>
+        <p>Envío por transporte o comisionista, en los dos sentidos.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="final-cta reveal" id="contacto">
+  <div class="wrap">
+    <h2>¿Tenés una placa dando vueltas hace días?</h2>
+    <p>Mandame el síntoma por WhatsApp y te digo si es para mí.</p>
+    <a class="btn-primary" href="https://wa.me/5492364696480?text=Hola%2C%20te%20escribo%20por%20una%20placa%20de%20lavarropas" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.44.79 3.06 1.2 4.71 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.87 9.87 0 0012.04 2zm5.83 14.13c-.24.68-1.4 1.32-1.94 1.4-.5.08-1.12.11-1.81-.11-.42-.13-.95-.31-1.64-.6-2.88-1.24-4.76-4.14-4.9-4.33-.14-.19-1.17-1.56-1.17-2.98s.74-2.12 1-2.41c.26-.29.57-.36.76-.36h.55c.18 0 .42-.02.64.49.24.56.8 1.94.87 2.08.07.14.12.31.02.5-.09.19-.14.31-.28.48-.14.17-.29.37-.42.5-.14.14-.29.29-.12.57.17.28.75 1.24 1.62 2.01 1.11.99 2.05 1.3 2.33 1.44.28.14.44.12.6-.07.17-.19.71-.83.9-1.11.19-.28.38-.24.64-.14.26.09 1.65.78 1.93.92.28.14.47.21.53.33.07.12.07.68-.17 1.36z"/></svg>
+      Escribime por WhatsApp
+    </a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-inner">
+    <div class="brand"><span class="brand-mark"></span>Junín Conecta · Plaquetas</div>
+    <div class="foot-links">
+      <a href="https://juninconecta.com.ar" target="_blank" rel="noopener">juninconecta.com.ar</a>
+      <a href="#contacto">Contacto</a>
+    </div>
+  </div>
+</footer>
+
+<a class="wa-float" href="https://wa.me/5492364696480?text=Hola%2C%20te%20escribo%20por%20una%20placa%20de%20lavarropas" target="_blank" rel="noopener" aria-label="WhatsApp">
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.44.79 3.06 1.2 4.71 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.87 9.87 0 0012.04 2zm5.83 14.13c-.24.68-1.4 1.32-1.94 1.4-.5.08-1.12.11-1.81-.11-.42-.13-.95-.31-1.64-.6-2.88-1.24-4.76-4.14-4.9-4.33-.14-.19-1.17-1.56-1.17-2.98s.74-2.12 1-2.41c.26-.29.57-.36.76-.36h.55c.18 0 .42-.02.64.49.24.56.8 1.94.87 2.08.07.14.12.31.02.5-.09.19-.14.31-.28.48-.14.17-.29.37-.42.5-.14.14-.29.29-.12.57.17.28.75 1.24 1.62 2.01 1.11.99 2.05 1.3 2.33 1.44.28.14.44.12.6-.07.17-.19.71-.83.9-1.11.19-.28.38-.24.64-.14.26.09 1.65.78 1.93.92.28.14.47.21.53.33.07.12.07.68-.17 1.36z"/></svg>
+</a>
+
+<script>
+  document.getElementById('hero-wa').href = document.querySelector('#contacto .btn-primary').href;
+
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, {threshold:0.12});
+  revealEls.forEach(el=>io.observe(el));
+</script>
+
+</body>
+</html>
